@@ -166,6 +166,59 @@
   .g-item figcaption { font-size: 13px; margin-top: 6px; text-align: center; }
   @media (min-width: 900px) { .g-grid { grid-template-columns: repeat(3, 1fr); } }
   .g-item img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; display: block; }
+
+  /* ===== Gallery (whip pan) ===== */
+  .gal { background: #161514; color: #efeae2; padding: 40px 0 64px; position: relative; overflow: hidden; }
+  .gal::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 50% at 50% 0%, rgba(180,154,122,0.18), transparent 70%); }
+  .gal .wrap { position: relative; }
+  .stage-box { position: relative; }
+  .frame { position: relative; width: 100%; max-width: 460px; aspect-ratio: 4 / 5; margin: 0 auto; overflow: hidden; background: #0e0d0c; border-radius: 3px; box-shadow: 0 30px 60px rgba(0,0,0,0.45); }
+  .frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
+  .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.55s cubic-bezier(.7, 0, .2, 1), filter 0.55s ease, opacity 0.55s ease; will-change: transform, filter; }
+  .shot.cur { transform: translateX(0); filter: blur(0); opacity: 1; }
+  .shot.from-right { transform: translateX(105%); filter: blur(14px) saturate(0.6); opacity: 0; transition: none; }
+  .shot.from-left { transform: translateX(-105%); filter: blur(14px) saturate(0.6); opacity: 0; transition: none; }
+  .shot.to-left { transform: translateX(-105%); filter: blur(14px) saturate(0.6); opacity: 0; }
+  .shot.to-right { transform: translateX(105%); filter: blur(14px) saturate(0.6); opacity: 0; }
+  .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.35); background: rgba(22,21,20,0.55); color: #fff; font-size: 22px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; z-index: 3; backdrop-filter: blur(4px); }
+  .nav:hover { background: #fff; color: var(--ink); }
+  .nav.prev { left: calc(50% - 230px - 64px); }
+  .nav.next { right: calc(50% - 230px - 64px); }
+  .info { display: flex; justify-content: space-between; align-items: center; max-width: 460px; margin: 18px auto 0; gap: 12px; }
+  .counter { font-family: var(--serif); font-size: 15px; letter-spacing: 0.12em; color: #d8d1c6; font-variant-numeric: tabular-nums; }
+  .counter b { color: var(--clay); font-weight: 500; font-size: 18px; }
+  .play { font-size: 12px; letter-spacing: 0.08em; color: #d8d1c6; background: none; border: 1px solid #5d5951; border-radius: 2px; padding: 7px 12px; cursor: pointer; font-family: inherit; }
+  .play:hover { border-color: #d8d1c6; color: #fff; }
+  .thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 18px 2px 6px; margin: 0 auto; max-width: 460px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .thumbs::-webkit-scrollbar { display: none; }
+  .thumb { flex: none; width: 56px; height: 70px; padding: 0; border: 1px solid transparent; background: #222; cursor: pointer; opacity: 0.45; transition: opacity .3s, border-color .3s; scroll-snap-align: center; border-radius: 2px; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb[aria-current="true"] { opacity: 1; border-color: var(--clay); }
+  .thumb:hover { opacity: 0.9; }
+  .gal-title { font-family: var(--serif); font-weight: 500; font-size: 20px; color: #f5f2ec; margin: 64px 0 18px; display: flex; align-items: baseline; gap: 14px; }
+  .gal-title small { font-family: var(--sans); font-size: 12px; color: #9b948a; letter-spacing: 0.08em; }
+  .m-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  @media (min-width: 900px) { .m-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; } }
+  .m-item { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #222; cursor: pointer; border: 0; padding: 0; display: block; }
+  .m-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.2,.7,.2,1), filter .6s; }
+  .m-item:hover img { transform: scale(1.06); filter: brightness(1.08); }
+  .m-item::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(180,154,122,0); transition: border-color .4s; pointer-events: none; }
+  .m-item:hover::after { border-color: rgba(180,154,122,0.9); }
+  .rv { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .shot, .m-item img, .rv { transition: none !important; }
+  }
+  @media (max-width: 900px) {
+    .nav { width: 40px; height: 40px; font-size: 20px; }
+    .nav.prev { left: 8px; } .nav.next { right: 8px; }
+    .frame { max-width: 100%; }
+    .info, .thumbs { max-width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -206,70 +259,30 @@
     <div class="wrap">
       <div class="crumb"><a href="index.html">トップ</a> ／ ギャラリー</div>
       <h1>ギャラリー</h1>
-      <p>カテゴリを選んで、スタイルの事例をご覧いただけます。</p>
+      <p>スタイル事例をご覧いただけます。写真は自動で切り替わります。</p>
     </div>
   </div>
 
-  <section class="band">
+  <section class="gal" aria-label="スタイル事例">
     <div class="wrap">
-      <div class="g-grid">
-          <figure class="g-item"><img src="gallery-01.jpg" alt="スタイル事例 1" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-02.jpg" alt="スタイル事例 2" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-03.jpg" alt="スタイル事例 3" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-04.jpg" alt="スタイル事例 4" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-05.jpg" alt="スタイル事例 5" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-06.jpg" alt="スタイル事例 6" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-07.jpg" alt="スタイル事例 7" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-08.jpg" alt="スタイル事例 8" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-09.jpg" alt="スタイル事例 9" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-10.jpg" alt="スタイル事例 10" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-11.jpg" alt="スタイル事例 11" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-12.jpg" alt="スタイル事例 12" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-13.jpg" alt="スタイル事例 13" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-14.jpg" alt="スタイル事例 14" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-15.jpg" alt="スタイル事例 15" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-16.jpg" alt="スタイル事例 16" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-17.jpg" alt="スタイル事例 17" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-18.jpg" alt="スタイル事例 18" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-19.jpg" alt="スタイル事例 19" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-20.jpg" alt="スタイル事例 20" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-21.jpg" alt="スタイル事例 21" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-22.jpg" alt="スタイル事例 22" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-23.jpg" alt="スタイル事例 23" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-24.jpg" alt="スタイル事例 24" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-25.jpg" alt="スタイル事例 25" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-26.jpg" alt="スタイル事例 26" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-27.jpg" alt="スタイル事例 27" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-28.jpg" alt="スタイル事例 28" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-29.jpg" alt="スタイル事例 29" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-30.jpg" alt="スタイル事例 30" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-31.jpg" alt="スタイル事例 31" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-32.jpg" alt="スタイル事例 32" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-33.jpg" alt="スタイル事例 33" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-34.jpg" alt="スタイル事例 34" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-35.jpg" alt="スタイル事例 35" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-36.jpg" alt="スタイル事例 36" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-37.jpg" alt="スタイル事例 37" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-38.jpg" alt="スタイル事例 38" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-39.jpg" alt="スタイル事例 39" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-40.jpg" alt="スタイル事例 40" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-41.jpg" alt="スタイル事例 41" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-42.jpg" alt="スタイル事例 42" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-43.jpg" alt="スタイル事例 43" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-44.jpg" alt="スタイル事例 44" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-45.jpg" alt="スタイル事例 45" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-46.jpg" alt="スタイル事例 46" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-47.jpg" alt="スタイル事例 47" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-48.jpg" alt="スタイル事例 48" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-49.jpg" alt="スタイル事例 49" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-50.jpg" alt="スタイル事例 50" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-51.jpg" alt="スタイル事例 51" loading="lazy"></figure>
-          <figure class="g-item"><img src="gallery-52.jpg" alt="スタイル事例 52" loading="lazy"></figure>
+      <div class="stage-box" id="stage" tabindex="0" aria-label="スタイル事例のスライドショー（左右キーで切り替え）">
+        <div class="frame" id="frame"></div>
+        <button class="nav prev" id="prev" type="button" aria-label="前の写真">&#8249;</button>
+        <button class="nav next" id="next" type="button" aria-label="次の写真">&#8250;</button>
       </div>
+      <div class="info">
+        <div class="counter"><b id="cur">01</b> / <span id="total">52</span></div>
+        <button class="play" id="play" type="button" aria-pressed="true">自動再生：ON</button>
+      </div>
+      <div class="thumbs" id="thumbs" aria-label="写真の一覧"></div>
+
+      <h2 class="gal-title">すべての事例 <small>タップで大きく表示</small></h2>
+      <div class="m-grid" id="grid"></div>
     </div>
   </section>
 
 </main>
+
 
 <footer class="site">
   <div class="wrap">
@@ -319,6 +332,118 @@
         else { window.location.href = 'tel:0582143885'; }
       });
     });
+  })();
+</script>
+<script>
+  (function () {
+    var N = 52;
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var src = function (i) { return 'gallery-' + pad(i + 1) + '.jpg'; };
+    var frame = document.getElementById('frame');
+    var thumbsEl = document.getElementById('thumbs');
+    var grid = document.getElementById('grid');
+    var curEl = document.getElementById('cur');
+    var playBtn = document.getElementById('play');
+    var stage = document.getElementById('stage');
+    var idx = 0, timer = null, autoplay = true, reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.getElementById('total').textContent = pad(N);
+
+    // thumbnails + grid
+    for (var i = 0; i < N; i++) {
+      var t = document.createElement('button');
+      t.className = 'thumb'; t.type = 'button'; t.setAttribute('aria-label', 'スタイル事例 ' + (i + 1));
+      t.innerHTML = '<img src="' + src(i) + '" alt="" loading="lazy">';
+      (function (n) { t.addEventListener('click', function () { go(n, n > idx ? 1 : -1, true); }); })(i);
+      thumbsEl.appendChild(t);
+
+      var g = document.createElement('button');
+      g.className = 'm-item rv'; g.type = 'button'; g.setAttribute('aria-label', 'スタイル事例 ' + (i + 1) + ' を大きく表示');
+      g.style.transitionDelay = ((i % 4) * 70) + 'ms';
+      g.innerHTML = '<img src="' + src(i) + '" alt="スタイル事例 ' + (i + 1) + '" loading="lazy">';
+      (function (n) { g.addEventListener('click', function () { go(n, n > idx ? 1 : -1, true); stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); }); })(i);
+      grid.appendChild(g);
+    }
+
+    // reveal on scroll
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+      grid.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
+    } else {
+      grid.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); });
+    }
+
+    // whip pan: old shot slides out, new shot whips in from the side, both blurred mid-move
+    function makeShot(n, dir) {
+      var im = document.createElement('img');
+      im.className = 'shot ' + (dir > 0 ? 'from-right' : 'from-left');
+      im.alt = 'スタイル事例 ' + (n + 1);
+      im.src = src(n);
+      return im;
+    }
+    function show(n, dir) {
+      var old = frame.querySelector('.shot.cur');
+      var nu = makeShot(n, dir);
+      frame.appendChild(nu);
+      void nu.offsetWidth; // lock the start position
+      nu.classList.remove('from-right', 'from-left');
+      nu.classList.add('cur');
+      if (old) {
+        old.classList.remove('cur');
+        old.classList.add(dir > 0 ? 'to-left' : 'to-right');
+        setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 600);
+      }
+      idx = n;
+      curEl.textContent = pad(n + 1);
+      thumbsEl.querySelectorAll('.thumb').forEach(function (b, k) { b.setAttribute('aria-current', k === n ? 'true' : 'false'); });
+      var active = thumbsEl.children[n];
+      if (active) active.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+    function go(n, dir, userAction) {
+      n = ((n % N) + N) % N;
+      if (n === idx && frame.querySelector('.shot.cur') && !userAction) return;
+      show(n, dir || 1);
+      if (userAction) restart();
+    }
+
+    function start() { if (reduce || timer) return; timer = setInterval(function () { go(idx + 1, 1, false); }, 3600); }
+    function stop() { clearInterval(timer); timer = null; }
+    function restart() { if (autoplay) { stop(); start(); } }
+    function setAuto(on) {
+      autoplay = on; playBtn.setAttribute('aria-pressed', String(on));
+      playBtn.textContent = '自動再生：' + (on ? 'ON' : 'OFF');
+      if (on) start(); else stop();
+    }
+
+    document.getElementById('prev').addEventListener('click', function () { go(idx - 1, -1, true); });
+    document.getElementById('next').addEventListener('click', function () { go(idx + 1, 1, true); });
+    playBtn.addEventListener('click', function () { setAuto(!autoplay); });
+
+    stage.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') go(idx - 1, -1, true);
+      if (e.key === 'ArrowRight') go(idx + 1, 1, true);
+    });
+
+    var sx = null;
+    stage.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1, true);
+    }, { passive: true });
+
+    stage.addEventListener('mouseenter', stop);
+    stage.addEventListener('mouseleave', function () { if (autoplay) start(); });
+
+    // first picture without animation
+    var first = makeShot(0, 1);
+    first.className = 'shot cur';
+    frame.appendChild(first);
+    thumbsEl.children[0].setAttribute('aria-current', 'true');
+    if (autoplay) start();
+    playBtn.textContent = '自動再生：ON';
   })();
 </script>
 </body>
